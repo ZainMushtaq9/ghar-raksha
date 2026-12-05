@@ -51,8 +51,8 @@
         },
         {
           "@type": "Question",
-          "name": "Dashboard ka DEMO MODE kya hai?",
-          "acceptedAnswer": {"@type": "Answer", "text": "DEMO MODE mein dashboard nakli (simulated) data dikhata hai — koi asal sensor nahi hota. LIVE MODE mein ye ESP32 se jor kar asal zones, arm/disarm aur alerts dikhata hai."}
+          "name": "Dashboard kya dikhata hai?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Dashboard ESP32 se jor kar asal zones, arm/disarm aur alerts dikhata hai — sirf asal sensor data. ESP32 connect na ho to zones intezar mein rehte hain."}
         },
         {
           "@type": "Question",
@@ -96,9 +96,9 @@
   <div class="warn">
     <b>Sach baat pehle:</b> jis TikTok video (@engr_zoroz, "Human presence system
     with WiFi CSI") se ye idea aaya, wo <b>Python simulation</b> thi — screen par
-    khud likha tha "NO REAL CSI DATA / DEMO ONLY". Us mein koi asal sensor ya asal
-    data nahi tha. Is website ka dashboard bhi DEMO MODE mein simulation dikhata hai,
-    aur us par saaf likha hai. <b>Asal detection sirf physical sensors karte hain</b>
+    khud likha tha "NO REAL CSI DATA". Us mein koi asal sensor ya asal
+    data nahi tha. Is website ka dashboard sirf asal sensor data dikhata hai —
+    ESP32 na ho to zones intezar mein rehte hain. <b>Asal detection sirf physical sensors karte hain</b>
     — wo isi project mein hain.
   </div>
 
@@ -127,7 +127,7 @@
     <p>Upar wala map Zain ke ghar ka hai (Kamra 1, Kamra 2, Sehan, Main Gate). Har ghar ka
     naqsha alag hota hai — is liye <a href="map-editor.html">Apna Map Banao</a> se apne ghar
     ke kamray, sehan aur gate waisay banao jaisay asal mein hain. Map aap ke browser mein
-    save ho jata hai aur dashboard wohi map dikhata hai — DEMO aur LIVE dono mein.</p>
+    save ho jata hai aur dashboard wohi map dikhata hai.</p>
     <a class="btn" href="map-editor.html">Apna Map Banao</a>
   </div>
 
@@ -178,7 +178,7 @@
 
   <div class="good">
     <b>Verify kiya hua (25 Nov 2026):</b> ESP32 firmware compile <b>PASS</b>
-    (PlatformIO, RAM 14.7%, Flash 77.0%). Dashboard smoke test <b>31/31 PASS</b>.
+    (PlatformIO, RAM 14.7%, Flash 77.0%). Dashboard LIVE-only rebuild — smoke test <b>43/43 PASS</b> (5 Dec 2026, sirf asal data).
     Pin cross-check <b>14/14 match</b> (firmware vs wiring guide). Qeematein
     cross-check ki hui. Poori report project mein <code>VERIFICATION.md</code>
     mein hai — aur jo cheezein baghair hardware ke verify nahi ho sakti
@@ -195,15 +195,15 @@
     <p>PIR HC-SR501, RCWL-0516 microwave radar, HLK-LD2410 mmWave sensor aur MC-38 magnetic door sensor. Aik hi ESP32 chaaron zones chala leta hai.</p>
     <h3>Mahinaana kharcha kitna hai?</h3>
     <p>Rs 0. Telegram alert ghar ke WiFi se free hai, koi subscription nahi, koi SIM ya mobile data nahi chahiye.</p>
-    <h3>Dashboard ka DEMO MODE kya hai?</h3>
-    <p>DEMO MODE mein dashboard nakli (simulated) data dikhata hai — koi asal sensor nahi hota. LIVE MODE mein ye ESP32 se jor kar asal zones, arm/disarm aur alerts dikhata hai.</p>
+    <h3>Dashboard kya dikhata hai?</h3>
+    <p>Dashboard ESP32 se jor kar asal zones, arm/disarm aur alerts dikhata hai — sirf asal sensor data. ESP32 connect na ho to zones intezar mein rehte hain.</p>
     <h3>Firmware kahan se download karoon?</h3>
     <p><a href="downloads.html">Downloads page</a> par source code (home_guard.ino) aur tayyar compiled firmware (.bin) dono hain. Source code recommended hai, kyun ke us mein apna WiFi naam aur password bharna hota hai.</p>
   </div>
 
   <h2>Shuru karo</h2>
   <p>
-    <a class="btn" href="dashboard.html">1. Dashboard demo dekho</a>
+    <a class="btn" href="dashboard.html">1. Dashboard kholo</a>
     <a class="btn ghost" href="shopping.html">2. Samaaan khareedo</a>
     <a class="btn ghost" href="setup.html">3. Joro aur chalao</a>
     <a class="btn ghost" href="downloads.html">4. Code download karo</a>

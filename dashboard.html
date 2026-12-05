@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Radar Dashboard — Ghar Raksha | Live Home Security Map</title>
-<meta name="description" content="Ghar Raksha radar dashboard: ghar ka live map, 4 zones, arm/disarm control. DEMO MODE mein simulation dikhata hai; LIVE MODE mein ESP32 se jor kar asal alerts dikhata hai.">
+<meta name="description" content="Ghar Raksha radar dashboard: ghar ka live map, 4 zones, arm/disarm control. ESP32 se jor kar asal alerts dikhata hai.">
 <link rel="canonical" href="https://ghar-raksha.pages.dev/dashboard">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ghar Raksha">
 <meta property="og:title" content="Radar Dashboard — Ghar Raksha | Live Home Security Map">
-<meta property="og:description" content="Ghar ka live radar map: 4 zones, arm/disarm control, alerts. DEMO MODE simulation hai; LIVE MODE ESP32 se jorta hai.">
+<meta property="og:description" content="Ghar ka live radar map: 4 zones, arm/disarm control, alerts. ESP32 se jor kar asal sensor data dikhata hai.">
 <meta property="og:url" content="https://ghar-raksha.pages.dev/dashboard">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Radar Dashboard — Ghar Raksha">
@@ -51,13 +51,8 @@
   }
   .badge.live { border-color: var(--green); color: var(--green); background: rgba(34,197,94,.12); }
   .clock { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-  #demoBanner {
-    border: 1px solid var(--amber); background: rgba(245,158,11,.14); color: #fcd34d;
-    border-radius: 8px; padding: 9px 12px; font-size: 14px; margin-bottom: 10px;
-  }
-  #demoBanner b { letter-spacing: 1px; }
   #liveBanner {
-    display: none;
+    display: block;
     border: 1px solid var(--red); background: rgba(239,68,68,.12); color: #fca5a5;
     border-radius: 8px; padding: 9px 12px; font-size: 14px; margin-bottom: 10px;
   }
@@ -89,11 +84,6 @@
   button.danger { background: #7f1d1d; border-color: var(--red); }
   button:disabled { opacity: .5; cursor: default; }
   .btnRow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .seg { display: flex; gap: 0; margin-bottom: 14px; }
-  .seg button { border-radius: 0; flex: 1; }
-  .seg button:first-child { border-radius: 6px 0 0 6px; }
-  .seg button:last-child { border-radius: 0 6px 6px 0; }
-  .seg button.active { background: var(--cyan-dim); border-color: var(--cyan); color: #fff; }
   .zoneRow {
     display: flex; align-items: center; gap: 9px;
     padding: 8px 10px; margin-bottom: 6px; border-radius: 6px;
@@ -137,11 +127,10 @@
 
 <header>
   <h1>GHAR RAKSHA <span>// HUMAN PRESENCE RADAR</span></h1>
-  <span id="modeBadge" class="badge">DEMO MODE</span>
+  <span id="modeBadge" class="badge live">LIVE</span>
   <span class="clock" id="clock">--:--:--</span>
 </header>
 
-<div id="demoBanner"><b>DEMO MODE</b> — Nakli data, koi asal sensor nahi. Neeche ghoomta hua banda sirf ek simulation hai, asal chor nahi. Asal detection ke liye ESP32 + sensor lagao aur LIVE MODE on karo.</div>
 <div id="liveBanner"><b>ESP32 connect nahi</b> — IP check karo. ESP32 aur ye phone/laptop aik hi WiFi par hon, aur ESP32 on ho.</div>
 
 <div class="layout">
@@ -162,10 +151,6 @@
   <div>
     <div class="panel" style="margin-bottom:10px">
       <h2>System Mode</h2>
-      <div class="seg">
-        <button id="btnDemo" class="active" onclick="setSource('demo')">DEMO (nakli)</button>
-        <button id="btnLive" onclick="setSource('live')">LIVE (ESP32)</button>
-      </div>
       <div class="modeRow">
         <span id="modeLabel" class="disarmed">DISARMED</span>
         <span id="sirenBox">SIREN ON</span>
@@ -174,20 +159,20 @@
         <button id="btnArm" class="danger" onclick="setArmed(true)">Arm karo (raat ko)</button>
         <button id="btnDisarm" onclick="setArmed(false)">Disarm karo</button>
       </div>
-      <div class="hint">Armed = raat ko ya ghar se bahar jate waqt. Armed honay par kisi zone mein banda aate hi siren bajega, light jalegi aur Telegram alert aayega (LIVE mode mein).</div>
+      <div class="hint">Armed = raat ko ya ghar se bahar jate waqt. Armed honay par kisi zone mein banda aate hi siren bajega, light jalegi aur Telegram alert aayega.</div>
 
       <h2>Zones</h2>
       <div id="zones"></div>
     </div>
 
     <div class="panel" style="margin-bottom:10px">
-      <h2>ESP32 Connection (LIVE ke liye)</h2>
+      <h2>ESP32 Connection</h2>
       <div class="field">
         <input id="espIp" type="text" value="192.168.1.100" spellcheck="false" autocomplete="off">
         <button onclick="applyIp()">Lagao</button>
       </div>
       <div class="hint">ESP32 ka IP daalo (wo IP jo Arduino Serial Monitor mein WiFi connect honay par nazar aata hai). Dashboard har 1 second mein <b>/status</b> se zone haal poochta hai. Port 80 hai, is liye sirf IP likhna kaafi hai.</div>
-      <div class="hint" id="connState">Connection: —</div>
+      <div class="hint" id="connState">Connection: ESP32 ka intezar — IP check karo</div>
     </div>
 
     <div class="panel">
@@ -198,15 +183,14 @@
 </div>
 
 <footer>
-  <b>Sach baat:</b> Ye dashboard sirf dikhata hai — asal detection sensors karte hain. Har kamray / zone ko apna sensor chahiye; ek sensor poora ghar nahi dekh sakta. Radar moti deewar (brick/concrete) ke peeche banda mushkil se dekhta hai. Demo mode mein sab kuch nakli hai.
+  <b>Sach baat:</b> Ye dashboard sirf dikhata hai — asal detection sensors karte hain. Har kamray / zone ko apna sensor chahiye; ek sensor poora ghar nahi dekh sakta. Radar moti deewar (brick/concrete) ke peeche banda mushkil se dekhta hai. Dashboard sirf wohi dikhata hai jo ESP32 ke sensors batate hain.
 </footer>
 
 <script>
 "use strict";
 /* ============================================================
-   GHAR RAKSHA — Human Presence Radar dashboard
-   - DEMO MODE: nakli (simulated) chor ghoomta hai, koi sensor nahi
-   - LIVE MODE: ESP32 se /status mangta hai har 1 second
+   GHAR RAKSHA — Human Presence Radar dashboard (LIVE only)
+   - ESP32 se /status mangta hai har 1 second — sirf asal sensor data
    Koi internet / CDN nahi chahiye — sab kuch is file mein hai.
    ============================================================ */
 
@@ -273,42 +257,9 @@ var RADAR_C = (function () {
   return best ? { x: best.blip.x, y: best.blip.y } : { x: 320, y: 250 };
 })();
 
-// ---- Demo mein nakli chor ka rasta (waypoints), pause seconds ke sath ----
-// Default map ke liye tayyar rasta; custom map ke liye rasta zones ke
-// centre se khud ban jata hai (pehle bahar, phir har zone, phir bahar).
-// Zone ke naam kahin hardcode nahi — rasta aur log hamesha map data se aate hain.
-function buildDemoPath() {
-  if (!customMap) {
-    return [
-      { x: 320, y: 486, pause: 3 },  // bahar, gate ke samne
-      { x: 320, y: 428, pause: 1 },  // Main Gate
-      { x: 320, y: 320, pause: 1 },  // Sehan
-      { x: 160, y: 310, pause: 0 },
-      { x: 160, y: 210, pause: 1 },  // Kamra 1 ka darwaza
-      { x: 160, y: 120, pause: 5 },  // Kamra 1 ke andar (rukta hai)
-      { x: 160, y: 210, pause: 0 },
-      { x: 320, y: 320, pause: 1 },  // wapas Sehan
-      { x: 480, y: 210, pause: 1 },  // Kamra 2 ka darwaza
-      { x: 480, y: 120, pause: 5 },  // Kamra 2 ke andar
-      { x: 480, y: 210, pause: 0 },
-      { x: 320, y: 320, pause: 1 },
-      { x: 320, y: 428, pause: 1 },  // wapas Gate
-      { x: 320, y: 486, pause: 4 }   // bahar nikal gaya
-    ];
-  }
-  var pts = [{ x: 320, y: 486, pause: 3 }]; // bahar, gate ke samne
-  ZONES.forEach(function (z) {
-    pts.push({ x: z.blip.x, y: z.blip.y, pause: 2 });
-  });
-  pts.push({ x: 320, y: 486, pause: 4 }); // bahar nikal gaya
-  return pts;
-}
-var DEMO_PATH = buildDemoPath();
-
 var canvas = document.getElementById("map");
 var ctx = canvas.getContext("2d");
 
-var source = "demo";          // "demo" ya "live"
 var armed = false;
 var espIp = "192.168.1.100";
 var liveOk = false;
@@ -317,11 +268,7 @@ var sirenOn = false;
 
 // Har zone ki haalat: { presence, motion, door }
 var zoneState = ZONES.map(function () { return { presence: false, motion: false, door: false }; });
-// Demo mein banda kahan hai:
-var person = { x: 320, y: 486, visible: true, moving: false };
-var demoIdx = 0, demoPauseUntil = 0;
 var sweepAngle = 0;
-var lastZoneOfPerson = -1;    // alert sirf zone badalnay par
 
 /* ---------------- Clock ---------------- */
 function tickClock() {
@@ -363,7 +310,7 @@ function renderZoneList() {
     var row = document.createElement("div");
     row.className = "zoneRow";
     var dotClass = "dot", stateText = "Khali — safe";
-    if (source === "live" && !liveOk) { dotClass = "dot grey"; stateText = "Maloom nahi (ESP32 off?)"; }
+    if (!liveOk) { dotClass = "dot grey"; stateText = "ESP32 ka intezar"; }
     else if (s.presence) { row.className += " alert"; dotClass = "dot red"; stateText = "BANDA MAUJOOD"; }
     else if (s.motion) { row.className += " warn"; dotClass = "dot amber"; stateText = "Movement"; }
     if (s.door) stateText += " | Darwaza khula";
@@ -385,7 +332,7 @@ function setArmed(on) {
   if (!on) setSiren(false);
   log(on ? "System ARMED — ab koi zone trigger hua to siren + alert."
          : "System DISARMED — siren band, sirf nazar rakhi ja rahi hai.", false);
-  if (source === "live" && liveOk) {
+  if (liveOk) {
     // ESP32 ko bhi arm/disarm bhejo (jawab na bhi aaye to dashboard state rehti hai)
     fetch("http://" + espIp + (on ? "/arm" : "/disarm"), { method: "POST" })
       .catch(function () { /* status poll agli baar haal bata dega */ });
@@ -397,40 +344,12 @@ function setSiren(on) {
   document.getElementById("sirenBox").style.display = on ? "inline-block" : "none";
 }
 
-function setSource(src) {
-  source = src;
-  document.getElementById("btnDemo").className = src === "demo" ? "active" : "";
-  document.getElementById("btnLive").className = src === "live" ? "active" : "";
-  var badge = document.getElementById("modeBadge");
-  badge.textContent = src === "demo" ? "DEMO MODE" : "LIVE MODE";
-  badge.className = "badge" + (src === "live" ? " live" : "");
-  document.getElementById("demoBanner").style.display = src === "demo" ? "block" : "none";
-  document.getElementById("liveBanner").style.display = "none";
-  // Zone state reset
-  zoneState = ZONES.map(function () { return { presence: false, motion: false, door: false }; });
-  lastZoneOfPerson = -1;
-  setSiren(false);
-  person.visible = (src === "demo");
-  if (src === "live") {
-    log("LIVE MODE — ESP32 " + espIp + " se /status manga ja raha hai (har 1 sec).");
-    startLivePolling();
-  } else {
-    stopLivePolling();
-    liveOk = false;
-    document.getElementById("connState").textContent = "Connection: DEMO (koi ESP32 nahi)";
-    log("DEMO MODE — nakli chor simulation chal rahi hai. Ye asal detection NAHI hai.");
-    // Demo dobara gate se shuru
-    demoIdx = 0; demoPauseUntil = 0; person.x = 320; person.y = 486; person.moving = false;
-  }
-  renderZoneList();
-}
-
 function applyIp() {
   var v = document.getElementById("espIp").value.trim();
   if (!v) { alert("ESP32 ka IP likho, masalan 192.168.1.100"); return; }
   espIp = v;
   log("ESP32 IP set: " + espIp);
-  if (source === "live") { stopLivePolling(); startLivePolling(); }
+  stopLivePolling(); startLivePolling();
 }
 
 /* ---------------- LIVE polling ---------------- */
@@ -501,60 +420,6 @@ function applyLiveData(data) {
   renderZoneList();
 }
 
-/* ---------------- DEMO simulation ---------------- */
-function zoneAt(x, y) {
-  for (var i = 0; i < ZONES.length; i++) {
-    var z = ZONES[i];
-    if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return i;
-  }
-  return -1; // bahar
-}
-function stepDemo(dt) {
-  var now = Date.now();
-  var target = DEMO_PATH[demoIdx];
-  var dx = target.x - person.x, dy = target.y - person.y;
-  var dist = Math.sqrt(dx * dx + dy * dy);
-  var speed = 55; // pixels per second
-  if (dist < 3) {
-    person.moving = false;
-    if (demoPauseUntil === 0) demoPauseUntil = now + (target.pause || 0) * 1000;
-    if (now >= demoPauseUntil) {
-      demoIdx = (demoIdx + 1) % DEMO_PATH.length;
-      demoPauseUntil = 0;
-    }
-  } else {
-    person.moving = true;
-    var step = speed * dt;
-    if (step >= dist) { person.x = target.x; person.y = target.y; }
-    else { person.x += dx / dist * step; person.y += dy / dist * step; }
-  }
-  // Zone haalat update
-  var zi = zoneAt(person.x, person.y);
-  zoneState = ZONES.map(function () { return { presence: false, motion: false, door: false }; });
-  if (zi >= 0) {
-    zoneState[zi].presence = true;
-    zoneState[zi].motion = person.moving;
-    // Darwaza "khula" dikhate hain jab banda Gate ya Kamra type zone mein ho (demo).
-    // Type se faisla hota hai, zone number se nahi — is liye custom map mein bhi chalta hai.
-    if (ZONES[zi].type === "Main Gate" || ZONES[zi].type === "Kamra") zoneState[zi].door = true;
-  }
-  if (zi !== lastZoneOfPerson) {
-    if (zi >= 0) {
-      if (armed) {
-        log("ALERT (DEMO): " + ZONES[zi].name + " mein banda! (Nakli — sirf demo)", true);
-        setSiren(true);
-      } else {
-        log("Demo: banda " + ZONES[zi].name + " mein gaya. (Nakli data)");
-      }
-    } else if (lastZoneOfPerson >= 0) {
-      log("Demo: banda ghar se bahar nikal gaya.");
-      setSiren(false);
-    }
-    lastZoneOfPerson = zi;
-    renderZoneList();
-  }
-}
-
 /* ---------------- Drawing ---------------- */
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -596,7 +461,6 @@ function draw() {
   // Zones
   ZONES.forEach(function (z, i) {
     var s = zoneState[i];
-    var active = (source === "live" && !liveOk) ? false : (s.presence || s.motion);
     ctx.fillStyle = s.presence ? "rgba(239,68,68,0.18)"
       : s.motion ? "rgba(245,158,11,0.12)" : "rgba(34,211,238,0.05)";
     ctx.fillRect(z.x, z.y, z.w, z.h);
@@ -608,7 +472,7 @@ function draw() {
     ctx.fillText(z.name, z.x + 8, z.y + 20);
     ctx.font = "11px sans-serif";
     ctx.fillStyle = "#7fa8b3";
-    var label = (source === "live" && !liveOk) ? "—" : s.presence ? "BANDA!" : s.motion ? "movement" : "khali";
+    var label = !liveOk ? "—" : s.presence ? "BANDA!" : s.motion ? "movement" : "khali";
     ctx.fillText(label, z.x + 8, z.y + 37);
     // Sensor dot
     ctx.fillStyle = "#22d3ee";
@@ -621,11 +485,9 @@ function draw() {
   ctx.fillStyle = "#7fa8b3"; ctx.font = "11px sans-serif";
   ctx.fillText("BAHAR (gali)", 280, 490);
 
-  // Person dot(s)
+  // Person dot(s) — sirf asal sensor data se (ESP32 ke /status se)
   var dots = [];
-  if (source === "demo" && person.visible) {
-    dots.push({ x: person.x, y: person.y });
-  } else if (source === "live" && liveOk) {
+  if (liveOk) {
     ZONES.forEach(function (z, i) {
       if (zoneState[i].presence) dots.push({ x: z.blip.x, y: z.blip.y });
     });
@@ -640,12 +502,6 @@ function draw() {
     ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, Math.PI * 2); ctx.stroke();
   });
 
-  // DEMO watermark on map
-  if (source === "demo") {
-    ctx.fillStyle = "rgba(245,158,11,0.85)";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText("DEMO — NAKLI DATA", 470, 490);
-  }
 }
 
 /* ---------------- Main loop ---------------- */
@@ -656,7 +512,6 @@ function loop() {
   lastT = now;
   sweepAngle += dt * 1.2;
   if (sweepAngle > Math.PI * 2) sweepAngle -= Math.PI * 2;
-  if (source === "demo") stepDemo(dt);
   draw();
   requestAnimationFrame(loop);
 }
@@ -668,8 +523,9 @@ if (customMap) {
   document.getElementById("mapNote").textContent = "Ye aap ka apna banaya hua map hai.";
 }
 setArmed(false);
-log("Ghar Raksha dashboard khul gaya. DEMO MODE mein hai — nakli chor gate se andar aayega, sehan aur kamron mein ghoomega.");
-log("Asal system ke liye: ESP32 + sensor lagao, phir LIVE MODE dabao aur ESP32 ka IP likho.");
+log("System tayyar — ESP32 ka intezar hai.");
+log("ESP32 on karo aur IP check karo — IP upar wale box mein likho, phir 'Lagao' dabao.");
+startLivePolling();
 requestAnimationFrame(loop);
 </script>
 </body>
